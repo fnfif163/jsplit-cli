@@ -1,0 +1,16 @@
+{
+  "name": "jsplit-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Split JSONL files into balanced byte-size shards.",
+  "author": "Ethan Walker",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "check": "node --experimental-strip-types --check src/plan.ts && node --experimental-strip-types --check src/jsplit.ts"
+  }
+}
