@@ -8,6 +8,7 @@ interface CliOptions {
   readonly input: string;
   readonly shards: number;
   readonly outDir: string;
+  readonly dryRun: boolean;
 }
 
 function parseCli(argv: readonly string[]): CliOptions {
@@ -17,6 +18,7 @@ function parseCli(argv: readonly string[]): CliOptions {
     options: {
       shards: { type: 'string', short: 's', default: '4' },
       out: { type: 'string', short: 'o', default: 'parts' },
+      dryRun: { type: 'boolean', default: false },
     },
   });
 
@@ -30,7 +32,12 @@ function parseCli(argv: readonly string[]): CliOptions {
     throw new Error('--shards must be a positive integer');
   }
 
-  return { input, shards, outDir: String(values.out) };
+  return {
+    input,
+    shards,
+    outDir: String(values.out),
+    dryRun: Boolean(values.dryRun),
+  };
 }
 
 async function main(): Promise<void> {
@@ -43,6 +50,14 @@ async function main(): Promise<void> {
     }
 
     const plans = planShards(lines, options.shards);
+
+    if (options.dryRun) {
+      for (const plan of plans) {
+        console.log(`${shardFileName(plan.index)} ${plan.lines.length} lines ${plan.bytes} bytes`);
+      }
+      return;
+    }
+
     await mkdir(options.outDir, { recursive: true });
 
     for (const plan of plans) {
